@@ -23,7 +23,7 @@ export const PartnerPortalShell: React.FC<{
   headerActions?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ breadcrumb, pageTitle, headerActions, children }) => {
-  const { t, partnerCompany } = useApp();
+  const { t } = useApp();
 
   const navItems: NavItemConfig[] = [
     { to: '/partner', label: t('navOverview'), icon: LayoutGrid, mobileShortLabel: 'Overview' },
@@ -58,14 +58,6 @@ export const PartnerPortalShell: React.FC<{
       headerActions={headerActions}
       profileRoute="/partner/profile"
       userRoleLabel="Company Owner"
-      sidebarFooter={
-        <div>
-          <div className="font-semibold text-[#1D241E] truncate">{partnerCompany.name}</div>
-          <div className="text-[11px] text-[#62695E]">
-            Type: {partnerCompany.companyType} · {partnerCompany.status}
-          </div>
-        </div>
-      }
     >
       {children}
     </PortalLayout>

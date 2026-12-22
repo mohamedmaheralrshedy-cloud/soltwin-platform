@@ -192,6 +192,7 @@ interface AppContextValue {
 
   esp32Devices: Esp32Device[];
   cameraDevices: CameraDevice[];
+  cycleCameraStatus: (cameraId: string) => void;
   assignDeviceToSystem: (payload: {
     deviceKind: 'ESP32' | 'Camera';
     serialNumber: string;
@@ -296,9 +297,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingData, setIsLoadingData] = useState(false);
 
   const [users, setUsers] = useState<UserAccount[]>(USE_MOCK_API ? DEMO_USERS : []);
-  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() =>
-    tokenStorage.getStoredUser<UserAccount>()
-  );
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
+    const stored = tokenStorage.getStoredUser<UserAccount>();
+    if (
+      USE_MOCK_API &&
+      stored &&
+      stored.id === 'USR-CUS-8841' &&
+      stored.name === 'Nadia Mansour'
+    ) {
+      tokenStorage.setStoredUser(DEMO_USERS[0]);
+      return DEMO_USERS[0];
+    }
+    return stored;
+  });
 
   const [companies, setCompanies] = useState<PartnerCompany[]>(
     USE_MOCK_API ? INITIAL_COMPANIES : []
@@ -579,13 +590,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateCustomerProfile = async (patch: Partial<UserAccount>) => {
     if (!currentUser) return;
+    const derivedInitials = patch.name
+      ? patch.name
+          .split(' ')
+          .filter(Boolean)
+          .map((w) => w[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase()
+      : undefined;
+    const normalizedPatch = derivedInitials
+      ? { ...patch, avatarInitials: patch.avatarInitials || derivedInitials }
+      : patch;
+
     if (!USE_MOCK_API) {
-      const updated = await authService.updateProfile(patch);
+      const updated = await authService.updateProfile(normalizedPatch);
       setCurrentUser(updated);
       pushToast('Profile changes saved.');
       return;
     }
-    const updated = { ...currentUser, ...patch };
+    const updated = { ...currentUser, ...normalizedPatch };
     setCurrentUser(updated);
     tokenStorage.setStoredUser(updated);
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
@@ -875,8 +899,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newOrder: Order = {
       id: `ORD-2026-${Math.floor(500 + Math.random() * 499)}`,
       customerId: currentUser?.id || 'USR-CUS-8841',
-      customerName: currentUser?.name || 'Nadia Mansour',
-      customerGovernorate: currentUser?.governorate || 'Giza',
+      customerName: currentUser?.name || 'Mohamed Maher',
+      customerGovernorate: currentUser?.governorate || 'Qena',
       companyId: firstItem?.companyId || 'CMP-104',
       companyName: firstItem?.companyName || 'NileSun Engineering S.A.E.',
       orderType: 'IndividualProducts',
@@ -1072,7 +1096,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newOrders: Order[] = selectedCompanies.map((c, idx) => ({
       id: `ORD-2026-${Math.floor(600 + Math.random() * 300 + idx)}`,
       customerId: currentUser?.id || 'USR-CUS-8841',
-      customerName: currentUser?.name || 'Nadia Mansour',
+      customerName: currentUser?.name || 'Mohamed Maher',
       customerGovernorate: payload.governorate,
       companyId: c.id,
       companyName: c.name,
@@ -1147,14 +1171,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newOrder: Order = {
       id: `ORD-2026-${Math.floor(700 + Math.random() * 290)}`,
       customerId: currentUser?.id || 'USR-CUS-8841',
-      customerName: currentUser?.name || 'Nadia Mansour',
-      customerGovernorate: currentUser?.governorate || 'Giza',
+      customerName: currentUser?.name || 'Mohamed Maher',
+      customerGovernorate: currentUser?.governorate || 'Qena',
       companyId: qt.companyId,
       companyName: qt.companyName,
       orderType: 'CompleteSystem',
       systemCapacityKw: 12,
       siteLabel: qt.systemTitle.split('—')[0].trim(),
-      siteAddress: currentUser?.siteAddress || '6th of October City, Giza',
+      siteAddress: currentUser?.siteAddress || 'El-Shawaria, Nag Hammadi, Qena, Egypt',
       siteType: currentUser?.siteType || 'ResidentialHome',
       usagePurpose: 'Residential',
       totalEgp: qt.totalEgp,
@@ -1352,6 +1376,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       )
     );
     pushToast(`Monitoring telemetry & AI pipeline activated for ${systemId}!`);
+  };
+
+  const cycleCameraStatus = (cameraId: string) => {
+    setCameraDevices((prev) =>
+      prev.map((cam) => {
+        if (cam.id !== cameraId) return cam;
+        const isOffline =
+          cam.connectionStatus === 'Offline' || cam.cameraStatus === 'Disconnected';
+        const isWarning =
+          !isOffline &&
+          (cam.cameraStatus === 'CaptureFailed' || cam.cameraStatus === 'InitializationFailed');
+        if (isOffline) {
+          return {
+            ...cam,
+            connectionStatus: 'Online',
+            cameraStatus: 'CaptureFailed',
+            lastCapture: 'Just now',
+          };
+        }
+        if (isWarning) {
+          return {
+            ...cam,
+            connectionStatus: 'Online',
+            cameraStatus: 'Operational',
+            lastCapture: 'Just now',
+          };
+        }
+        return {
+          ...cam,
+          connectionStatus: 'Offline',
+          cameraStatus: 'Disconnected',
+          lastCapture: 'Just now',
+        };
+      })
+    );
   };
 
   const submitMaintenanceRequest: AppContextValue['submitMaintenanceRequest'] = async (payload) => {
@@ -1700,7 +1759,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newItem: ComplaintItem = {
       id: `CMP-TKT-${Math.floor(110 + Math.random() * 890)}`,
       complainantType: currentUser?.userType === 'CompanyUser' ? 'Company' : 'Customer',
-      complainantName: currentUser?.name || 'Nadia Mansour',
+      complainantName: currentUser?.name || 'Mohamed Maher',
       targetType: payload.targetType,
       targetName: payload.targetName,
       category: payload.category,
@@ -1815,6 +1874,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         unlockAdvancedAiReport,
         esp32Devices,
         cameraDevices,
+        cycleCameraStatus,
         assignDeviceToSystem,
         activateSystemMonitoring,
         maintenanceRequests,

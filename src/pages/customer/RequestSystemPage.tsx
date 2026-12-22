@@ -75,9 +75,9 @@ export const RequestSystemPage: React.FC = () => {
   const safeStepIndex = Math.min(stepIndex, steps.length - 1);
   const currentStep = steps[safeStepIndex];
 
-  const [siteLabel, setSiteLabel] = useState('Villa 42, Palm Hills');
-  const [governorate, setGovernorate] = useState('Giza');
-  const [address, setAddress] = useState('District 4, 6th of October');
+  const [siteLabel, setSiteLabel] = useState('El-Shawaria, Nag Hammadi');
+  const [governorate, setGovernorate] = useState('Qena');
+  const [address, setAddress] = useState('El-Shawaria, Nag Hammadi, Qena, Egypt');
   const [usagePurpose, setUsagePurpose] = useState<UsagePurpose>('Residential');
   const [targetKwh, setTargetKwh] = useState(18400);
   const [monthlyBillEgp, setMonthlyBillEgp] = useState(3200);

@@ -9,7 +9,7 @@ import { UserAccount } from '../../types/domain';
 type LoginAccountType = 'Customer' | 'Partner' | 'Admin';
 
 const ROLE_DEFAULT_EMAILS: Record<LoginAccountType, string> = {
-  Customer: 'nadia.mansour@example.eg',
+  Customer: 'MohamedMaher@example.eg',
   Partner: 'tarek@nilesun.eg',
   Admin: 'admin@soltwin.eg',
 };

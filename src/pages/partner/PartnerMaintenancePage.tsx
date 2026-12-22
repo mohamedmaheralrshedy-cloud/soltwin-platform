@@ -417,7 +417,7 @@ export const PartnerTechniciansPage: React.FC = () => {
 };
 
 export const TechnicianWorkspacePage: React.FC = () => {
-  const { maintenanceRequests, completeMaintenanceVisit, currentUser, t } = useApp();
+  const { maintenanceRequests, completeMaintenanceVisit, t } = useApp();
   const assigned = maintenanceRequests.filter(
     (m) => m.status === 'Scheduled' || m.status === 'InProgress' || m.status === 'Completed'
   );
@@ -430,12 +430,6 @@ export const TechnicianWorkspacePage: React.FC = () => {
       navItems={[{ to: '/technician', label: 'Assigned Tasks', icon: Wrench }]}
       profileRoute="/technician"
       userRoleLabel="Technician"
-      sidebarFooter={
-        <div>
-          <div className="font-semibold">{currentUser?.name || 'Mahmoud Ragab'}</div>
-          <div className="text-[11px] text-[#62695E]">Specialization: Maintenance</div>
-        </div>
-      }
     >
       <div className="space-y-4">
         {assigned.map((task) => (

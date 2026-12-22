@@ -267,6 +267,7 @@ export interface PartnerCompany {
   id: string;
   name: string;
   initials: string;
+  logoUrl?: string;
   companyType: CompanyType;
   status: PartnerCompanyStatus;
   governorate: string;
@@ -422,6 +423,7 @@ export interface Esp32Device {
 
 export interface CameraDevice {
   id: string;
+  name?: string;
   serialNumber: string;
   systemId: string;
   linkedEsp32Serial?: string;
@@ -429,6 +431,7 @@ export interface CameraDevice {
   connectionStatus: ConnectionStatus;
   cameraStatus: CameraStatus;
   lastCapture: string;
+  imageUrl?: string;
 }
 
 export interface PanelImageAnalysis {

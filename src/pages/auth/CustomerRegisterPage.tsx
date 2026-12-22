@@ -11,11 +11,11 @@ export const CustomerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedde
   const navigate = useNavigate();
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [name, setName] = useState('Nadia Mansour');
-  const [phone, setPhone] = useState('+20 100 555 0142');
-  const [email, setEmail] = useState('nadia.mansour@example.eg');
+  const [name, setName] = useState('Mohamed Maher');
+  const [phone, setPhone] = useState('01002172114');
+  const [email, setEmail] = useState('MohamedMaher@example.eg');
   const [siteType, setSiteType] = useState<SiteType>('ResidentialHome');
-  const [governorate, setGovernorate] = useState('Giza');
+  const [governorate, setGovernorate] = useState('Qena');
   const [password, setPassword] = useState('SolTwin2026!');
   const [confirmPwd, setConfirmPwd] = useState('SolTwin2026!');
   const [showPwd, setShowPwd] = useState(false);

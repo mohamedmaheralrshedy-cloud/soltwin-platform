@@ -206,8 +206,8 @@ export const PartnerOverviewPage: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <StatusBadge label="Pending Pricing" tone="amber" />
                 <span>
-                  Complete 12 kW Hybrid System request from <strong>Nadia Mansour</strong> (6th of
-                  October)
+                  Complete 12 kW Hybrid System request from <strong>Mohamed Maher</strong> (Nag
+                  Hammadi, Qena)
                 </span>
               </div>
               <span className="font-mono-num text-[#62695E]">10 Dec 2026, 12:45</span>

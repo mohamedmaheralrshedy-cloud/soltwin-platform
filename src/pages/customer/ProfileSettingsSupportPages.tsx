@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Plus, Settings } from 'lucide-react';
+import { Camera, Plus } from 'lucide-react';
 import { CustomerPortalShell } from './CustomerPortalShell';
 import { StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
@@ -13,13 +13,13 @@ export const CustomerProfilePage: React.FC = () => {
   const { currentUser, updateCustomerProfile, solarSystems, pushToast } = useApp();
   const navigate = useNavigate();
 
-  const [name, setName] = useState(currentUser?.name || 'Nadia Mansour');
-  const [phone, setPhone] = useState(currentUser?.phone || '+20 100 482 9130');
-  const [email, setEmail] = useState(currentUser?.email || 'nadia.mansour@example.eg');
-  const [governorate, setGovernorate] = useState(currentUser?.governorate || 'Giza');
+  const [name, setName] = useState(currentUser?.name || 'Mohamed Maher');
+  const [phone, setPhone] = useState(currentUser?.phone || '01002172114');
+  const [email, setEmail] = useState(currentUser?.email || 'MohamedMaher@example.eg');
+  const [governorate, setGovernorate] = useState(currentUser?.governorate || 'Qena');
   const [siteType, setSiteType] = useState<SiteType>(currentUser?.siteType || 'ResidentialHome');
   const [siteAddress, setSiteAddress] = useState(
-    currentUser?.siteAddress || 'Villa 42, Palm Hills District 4, 6th of October City, Giza'
+    currentUser?.siteAddress || 'El-Shawaria, Nag Hammadi, Qena, Egypt'
   );
 
   const sys = solarSystems[0];
@@ -28,15 +28,6 @@ export const CustomerProfilePage: React.FC = () => {
     <CustomerPortalShell
       breadcrumb="SolTwin Customer / Account"
       pageTitle="Customer Profile"
-      headerActions={
-        <button
-          onClick={() => navigate('/customer/settings')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DED7C8] bg-white text-xs font-semibold"
-        >
-          <Settings className="w-3.5 h-3.5" />
-          Account Settings
-        </button>
-      }
     >
       <div className="space-y-5">
         <div className="bg-[#F5F2EA] border border-[#E5DFD3] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -50,7 +41,7 @@ export const CustomerProfilePage: React.FC = () => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  currentUser?.avatarInitials || 'NM'
+                  currentUser?.avatarInitials || 'MM'
                 )}
               </div>
               <span className="absolute -bottom-1 -end-1 w-6 h-6 rounded-full bg-white border border-[#DED7C8] shadow-sm flex items-center justify-center text-[#314B3A] group-hover:bg-[#F5F2EA]">
@@ -83,7 +74,10 @@ export const CustomerProfilePage: React.FC = () => {
                 <strong>Residential Home</strong>
               </div>
               <div className="text-[11px] text-[#62695E] mt-0.5 flex items-center gap-2 flex-wrap">
-                <span>Member since {currentUser?.memberSince || 'March 2025'} · 6th of October City, Giza</span>
+                <span>
+                  Member since {currentUser?.memberSince || 'March 2025'} ·{' '}
+                  {siteAddress}
+                </span>
                 {currentUser?.avatarUrl && (
                   <button
                     type="button"

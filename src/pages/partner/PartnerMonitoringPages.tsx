@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { PartnerPortalShell } from './PartnerPortalShell';
+import { CameraGridSection } from '../../components/CameraGridSection';
 import { DualTelemetryChart, Modal, StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { DataAccessScopeFlag } from '../../types/domain';
@@ -216,10 +217,11 @@ export const PartnerMonitoringAccessPage: React.FC = () => {
 };
 
 export const PartnerMonitoringDataPage: React.FC = () => {
-  const { solarSystems, dataAccessRequests, logDataAccessView } = useApp();
+  const { solarSystems, cameraDevices, dataAccessRequests, logDataAccessView } = useApp();
   const [selectedSysId, setSelectedSysId] = useState<'SYS-104' | 'SYS-089'>('SYS-104');
 
   const sys = solarSystems.find((s) => s.id === selectedSysId) || solarSystems[1] || solarSystems[0];
+  const systemCameras = cameraDevices.filter((c) => c.systemId === selectedSysId);
   const consent = dataAccessRequests.find((d) => d.systemId === selectedSysId);
   const isApproved = consent?.status === 'Approved';
 
@@ -381,6 +383,8 @@ export const PartnerMonitoringDataPage: React.FC = () => {
               <DualTelemetryChart points={sys.telemetryCurve} />
             </div>
           </div>
+
+          <CameraGridSection cameras={systemCameras} />
         </div>
       )}
     </PartnerPortalShell>

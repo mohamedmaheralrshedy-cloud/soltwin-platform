@@ -398,24 +398,34 @@ export const BrowseCompaniesPage: React.FC = () => {
           >
             <div>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#314B3A] text-white font-semibold text-sm flex items-center justify-center shrink-0">
-                    {company.initials}
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#314B3A] text-white font-semibold text-sm flex items-center justify-center shrink-0 overflow-hidden mt-0.5">
+                    {company.logoUrl ? (
+                      <img
+                        src={company.logoUrl}
+                        alt={company.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      company.initials
+                    )}
                   </div>
-                  <div>
-                    <h2 className="text-base font-semibold text-[#1D241E] leading-snug">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold text-[#1D241E] leading-tight">
                       {company.name}
                     </h2>
-                    <p className="text-[11px] text-[#62695E] mt-0.5">
+                    <p className="text-[11px] text-[#62695E] mt-1">
                       {company.governorate} · Est. {company.establishedYear}
                     </p>
                   </div>
                 </div>
-                {company.featured ? (
-                  <StatusBadge label="Featured" tone="amber" />
-                ) : (
-                  <StatusBadge label="Verified" tone="green" />
-                )}
+                <div className="shrink-0">
+                  {company.featured ? (
+                    <StatusBadge label="Featured" tone="amber" />
+                  ) : (
+                    <StatusBadge label="Verified" tone="green" />
+                  )}
+                </div>
               </div>
 
               <p className="text-xs text-[#4E554B] leading-relaxed mt-3.5 line-clamp-3">

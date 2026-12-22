@@ -8,7 +8,7 @@ import { USE_MOCK_API } from '../../services/apiClient';
 export const ForgotPasswordPage: React.FC = () => {
   const { language, toggleLanguage, pushToast } = useApp();
   const [view, setView] = useState<'request' | 'reset'>('request');
-  const [email, setEmail] = useState('nadia.mansour@example.eg');
+  const [email, setEmail] = useState('MohamedMaher@example.eg');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [done, setDone] = useState(false);

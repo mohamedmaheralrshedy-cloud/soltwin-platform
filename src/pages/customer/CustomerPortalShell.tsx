@@ -20,7 +20,7 @@ export const CustomerPortalShell: React.FC<{
   headerActions?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ breadcrumb, pageTitle, headerActions, children }) => {
-  const { t, cart, notifications, quotations, currentUser } = useApp();
+  const { t, cart, notifications, quotations } = useApp();
   const unreadCount = notifications.filter((n) => !n.read).length;
   const activeQuoteGroups = new Set(
     quotations
@@ -80,14 +80,6 @@ export const CustomerPortalShell: React.FC<{
       headerActions={headerActions}
       profileRoute="/customer/profile"
       userRoleLabel="Customer"
-      sidebarFooter={
-        <div>
-          <div className="font-semibold text-[#1D241E]">{currentUser?.name || 'Nadia Mansour'}</div>
-          <div className="text-[11px] text-[#62695E]">
-            Residential · {currentUser?.governorate || '6th of October'}
-          </div>
-        </div>
-      }
     >
       {children}
     </PortalLayout>

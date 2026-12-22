@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, TrendingUp, WifiOff } from 'lucide-react';
 import { CustomerPortalShell } from './CustomerPortalShell';
+import { CameraGridSection } from '../../components/CameraGridSection';
 import { Modal, StatusBadge, TelemetryAreaChart } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 
 export const MonitoringSystemPage: React.FC = () => {
   const {
     solarSystems,
+    cameraDevices,
+    cycleCameraStatus,
     dataAccessRequests,
     respondDataAccessRequest,
     setActiveCheckoutTarget,
@@ -31,6 +34,7 @@ export const MonitoringSystemPage: React.FC = () => {
   }
 
   const customerConsents = dataAccessRequests.filter((d) => d.customerId === system.customerId);
+  const systemCameras = cameraDevices.filter((c) => c.systemId === system.id);
   const periodData = {
     Daily: { yield: '52.4 kWh', peak: '9.42 kW', predicted: `${system.predictedTomorrowKwh} kWh` },
     Weekly: { yield: '368.0 kWh', peak: '9.65 kW', predicted: '382.5 kWh' },
@@ -184,6 +188,12 @@ export const MonitoringSystemPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        <CameraGridSection
+          cameras={systemCameras}
+          forceAllOffline={simulateOffline}
+          onCycleCameraStatus={cycleCameraStatus}
+        />
 
         <div className="bg-[#F5F2EA] border border-[#E5DFD3] rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

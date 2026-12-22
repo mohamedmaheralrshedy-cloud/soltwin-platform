@@ -92,12 +92,6 @@ export const AdminPortalShell: React.FC<{
       headerActions={headerActions}
       profileRoute="/admin/users"
       userRoleLabel={adminRole}
-      sidebarFooter={
-        <div>
-          <div className="font-semibold text-[#1D241E]">SolTwin Platform</div>
-          <div className="text-[11px] text-[#62695E]">Governance Console</div>
-        </div>
-      }
     >
       {children}
     </PortalLayout>

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Settings } from 'lucide-react';
+import { Camera, Settings } from 'lucide-react';
 import { PartnerPortalShell } from './PartnerPortalShell';
 import { StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { CompanyType, DeliveryStatus } from '../../types/domain';
 
 export const PartnerProfilePage: React.FC = () => {
-  const { partnerCompany, updateCompanyProfile } = useApp();
+  const { partnerCompany, updateCompanyProfile, currentUser, updateCustomerProfile } = useApp();
   const navigate = useNavigate();
 
   const [name, setName] = useState(partnerCompany.name);
@@ -33,9 +33,43 @@ export const PartnerProfilePage: React.FC = () => {
       <div className="space-y-5">
         <div className="bg-[#F5F2EA] border border-[#E5DFD3] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#314B3A] text-white font-semibold flex items-center justify-center">
-              {partnerCompany.initials}
-            </div>
+            <label
+              className="relative group cursor-pointer shrink-0"
+              title="Upload Partner account photo"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-[#314B3A] text-white font-semibold text-lg flex items-center justify-center overflow-hidden border-2 border-[#DED7C8]">
+                {currentUser?.avatarUrl || partnerCompany.logoUrl ? (
+                  <img
+                    src={currentUser?.avatarUrl || partnerCompany.logoUrl}
+                    alt={partnerCompany.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  partnerCompany.initials
+                )}
+              </div>
+              <span className="absolute -bottom-1 -end-1 w-6 h-6 rounded-full bg-white border border-[#DED7C8] shadow-sm flex items-center justify-center text-[#314B3A] group-hover:bg-[#F5F2EA]">
+                <Camera className="w-3.5 h-3.5" />
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                      const dataUrl = reader.result;
+                      updateCompanyProfile(partnerCompany.id, { logoUrl: dataUrl });
+                      updateCustomerProfile({ avatarUrl: dataUrl });
+                    }
+                  };
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </label>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-semibold">{partnerCompany.name}</h2>
@@ -46,6 +80,18 @@ export const PartnerProfilePage: React.FC = () => {
                 <span className="font-mono-num">{partnerCompany.rating} / 5</span> (
                 {partnerCompany.projectsCount} completed projects)
               </div>
+              {(currentUser?.avatarUrl || partnerCompany.logoUrl) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateCompanyProfile(partnerCompany.id, { logoUrl: undefined });
+                    updateCustomerProfile({ avatarUrl: undefined });
+                  }}
+                  className="text-[11px] text-[#A63022] hover:underline font-medium mt-1"
+                >
+                  Remove photo
+                </button>
+              )}
             </div>
           </div>
           <span className="font-mono-num text-xs text-[#62695E]">

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { ChevronDown, Languages, LogOut, Menu, User, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, User, X } from 'lucide-react';
 import { SolTwinLogo } from './Logo';
 import { useApp } from '../context/AppContext';
 
@@ -19,7 +19,7 @@ interface PortalLayoutProps {
   pageTitle: string;
   navItems: NavItemConfig[];
   headerActions?: React.ReactNode;
-  sidebarFooter: React.ReactNode;
+  sidebarFooter?: React.ReactNode;
   profileRoute: string;
   userRoleLabel: string;
   mobileBottomItems?: NavItemConfig[];
@@ -32,7 +32,6 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
   pageTitle,
   navItems,
   headerActions,
-  sidebarFooter,
   profileRoute,
   userRoleLabel,
   mobileBottomItems,
@@ -66,7 +65,7 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
     <div className="min-h-screen flex flex-col md:flex-row bg-white text-[#1D241E]">
       {/* Desktop Left Sidebar — matches SolTwin Figma exactly */}
       <aside className="hidden md:flex md:w-[232px] shrink-0 flex-col justify-between bg-[#F7F5EE] border-e border-[#E5DFD3] sticky top-0 h-screen">
-        <div className="p-4 overflow-y-auto">
+        <div className="p-4 overflow-y-auto flex-1">
           <div className="px-2 pb-5">
             <SolTwinLogo subtitle={portalSubtitle} />
           </div>
@@ -112,20 +111,6 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
             })}
           </nav>
         </div>
-
-        {/* Clean Sidebar Footer (no Sign out here — Sign out lives in top-right Profile dropdown) */}
-        <div className="p-4 border-t border-[#E5DFD3] text-xs space-y-2.5 bg-[#F4F0E5]">
-          {sidebarFooter}
-          <div className="pt-0.5">
-            <button
-              onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#DED7C8] bg-white text-[11px] font-medium hover:bg-[#F5F2EA]"
-            >
-              <Languages className="w-3 h-3" />
-              {language === 'en' ? 'العربية' : 'EN'}
-            </button>
-          </div>
-        </div>
       </aside>
 
       {/* Mobile Top Bar */}
@@ -162,7 +147,7 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
                 className="w-full h-full object-cover"
               />
             ) : (
-              currentUser?.avatarInitials || 'NM'
+              currentUser?.avatarInitials || 'MM'
             )}
           </button>
         </div>
@@ -216,9 +201,6 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
                 })}
               </nav>
             </div>
-            <div className="pt-3 border-t border-[#E5DFD3] text-xs space-y-2">
-              {sidebarFooter}
-            </div>
           </div>
         </div>
       )}
@@ -254,12 +236,12 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    currentUser?.avatarInitials || 'NM'
+                    currentUser?.avatarInitials || 'MM'
                   )}
                 </div>
                 <div className="leading-tight">
                   <div className="text-xs font-semibold text-[#1D241E]">
-                    {currentUser?.name || 'Nadia Mansour'}
+                    {currentUser?.name || 'Mohamed Maher'}
                   </div>
                   <div className="text-[11px] text-[#62695E]">{userRoleLabel}</div>
                 </div>
