@@ -31,6 +31,8 @@ export const DEMO_USERS: UserAccount[] = [
     siteAddress: 'El-Shawaria, Nag Hammadi, Qena, Egypt',
     memberSince: 'March 2025',
     avatarInitials: 'MM',
+    whatsappNumber: '01002172114',
+    whatsappUrl: 'https://wa.me/201002172114',
   },
   {
     id: 'USR-PTR-104',
@@ -115,6 +117,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 14,
     slaScore: 98,
     hotline: '+20 2 2754 8810',
+    whatsappNumber: '+20 100 754 8810',
+    whatsappUrl: 'https://wa.me/201007548810',
     description:
       'Turnkey residential and agricultural hybrid solar installations, monocrystalline arrays, and ongoing preventive maintenance.',
     commissionRate: 5.0,
@@ -150,6 +154,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 9,
     slaScore: 96,
     hotline: '+20 2 2418 7730',
+    whatsappNumber: '+20 109 334 7812',
+    whatsappUrl: 'https://wa.me/201093347812',
     description:
       'ESP32 telemetry nodes, ESP32-CAM dust-detection cameras, and real-time DC string voltage & thermal sensors.',
     commissionRate: 7.0,
@@ -185,6 +191,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 11,
     slaScore: 95,
     hotline: '+20 3 4870 2210',
+    whatsappNumber: '+20 122 870 2210',
+    whatsappUrl: 'https://wa.me/201228702210',
     description:
       'Coastal anti-corrosion solar mounting structures, on-grid inverters, and lithium battery storage packages.',
     commissionRate: 5.0,
@@ -213,6 +221,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 7,
     slaScore: 94,
     hotline: '+20 96 3340 510',
+    whatsappNumber: '+20 111 334 0510',
+    whatsappUrl: 'https://wa.me/201113340510',
     description:
       'High-temperature bifacial solar arrays and solar water-pumping stations engineered for Upper Egypt farms.',
     commissionRate: 5.0,
@@ -239,6 +249,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 5,
     slaScore: 92,
     hotline: '+20 3 5421 908',
+    whatsappNumber: null,
+    whatsappUrl: null,
     description:
       'Smart inverter Modbus gateways, weather-station irradiance sensors, and automated cleaning alert kits.',
     featured: true,
@@ -266,6 +278,8 @@ export const INITIAL_COMPANIES: PartnerCompany[] = [
     activeOrdersCount: 16,
     slaScore: 97,
     hotline: '+20 2 2268 4400',
+    whatsappNumber: '+20 102 268 4400',
+    whatsappUrl: 'https://wa.me/201022684400',
     description:
       'Commercial rooftop solar EPC, net-metering approvals, and 24-month SLA maintenance contracts.',
     commissionRate: 5.0,

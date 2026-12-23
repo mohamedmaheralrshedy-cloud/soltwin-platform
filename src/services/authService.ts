@@ -15,6 +15,8 @@ export interface AuthResponse {
 export interface CustomerRegisterRequest {
   fullName: string;
   mobilePhone: string;
+  useSameNumberForWhatsApp: boolean;
+  whatsappNumber: string | null;
   email: string;
   siteType: SiteType;
   governorate: string;
