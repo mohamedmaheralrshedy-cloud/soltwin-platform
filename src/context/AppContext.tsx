@@ -19,6 +19,7 @@ import {
   INITIAL_TECHNICIANS,
 } from '../data/mockData';
 import { Language, translations } from '../i18n/translations';
+import { normalizeWhatsAppDigits } from '../utils/whatsapp';
 import { ApiError, tokenStorage, USE_MOCK_API } from '../services/apiClient';
 import { authService } from '../services/authService';
 import { marketplaceService } from '../services/marketplaceService';
@@ -87,6 +88,7 @@ interface AppContextValue {
     name: string;
     email: string;
     phone: string;
+    whatsAppNumber: string | null;
     governorate: string;
     siteType: UserAccount['siteType'];
     password?: string;
@@ -118,6 +120,7 @@ interface AppContextValue {
   registerPartnerTechnician: (payload: {
     name: string;
     phone: string;
+    whatsAppNumber: string | null;
     email: string;
     companyId: string;
     governorate: string;
@@ -547,6 +550,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fullName: data.name,
         email: data.email,
         mobilePhone: data.phone,
+        whatsAppNumber: data.whatsAppNumber,
         governorate: data.governorate,
         siteType: data.siteType || 'ResidentialHome',
         password: data.password || 'SolTwin2026!',
@@ -568,11 +572,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .join('')
       .slice(0, 2)
       .toUpperCase();
+    const e164 = normalizeWhatsAppDigits(data.whatsAppNumber);
     const newUser: UserAccount = {
       id: `USR-CUS-${Math.floor(9000 + Math.random() * 999)}`,
       name: data.name,
       email: data.email,
       phone: data.phone,
+      whatsAppNumber: data.whatsAppNumber,
+      whatsAppLink: e164 ? `https://wa.me/${e164}` : null,
       userType: 'Customer',
       status: 'Active',
       governorate: data.governorate,
@@ -707,11 +714,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .join('')
       .slice(0, 2)
       .toUpperCase();
+    const e164 = normalizeWhatsAppDigits(payload.whatsAppNumber);
     const newUser: UserAccount = {
       id: `USR-TECH-${Math.floor(100 + Math.random() * 899)}`,
       name: payload.name,
       email: payload.email,
       phone: payload.phone,
+      whatsAppNumber: payload.whatsAppNumber,
+      whatsAppLink: e164 ? `https://wa.me/${e164}` : null,
       userType: 'CompanyUser',
       companyUserRole: 'Technician',
       companyId: payload.companyId,

@@ -8,6 +8,7 @@ import { EGYPT_GOVERNORATES } from '../../data/egyptGovernorates';
 import { ComplaintCategory, SiteType } from '../../types/domain';
 import { authService } from '../../services/authService';
 import { USE_MOCK_API } from '../../services/apiClient';
+import { normalizeWhatsAppDigits } from '../../utils/whatsapp';
 
 export const CustomerProfilePage: React.FC = () => {
   const { currentUser, updateCustomerProfile, solarSystems, pushToast } = useApp();
@@ -15,6 +16,9 @@ export const CustomerProfilePage: React.FC = () => {
 
   const [name, setName] = useState(currentUser?.name || 'Mohamed Maher');
   const [phone, setPhone] = useState(currentUser?.phone || '01002172114');
+  const [usePhoneAsWhatsApp, setUsePhoneAsWhatsApp] = useState(
+    Boolean(currentUser?.whatsAppNumber || currentUser?.whatsAppLink)
+  );
   const [email, setEmail] = useState(currentUser?.email || 'MohamedMaher@example.eg');
   const [governorate, setGovernorate] = useState(currentUser?.governorate || 'Qena');
   const [siteType, setSiteType] = useState<SiteType>(currentUser?.siteType || 'ResidentialHome');
@@ -117,6 +121,15 @@ export const CustomerProfilePage: React.FC = () => {
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DED7C8] bg-white text-sm font-mono-num"
                 />
+                <label className="flex items-center gap-2 text-[11px] text-[#3A4238] mt-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={usePhoneAsWhatsApp}
+                    onChange={(e) => setUsePhoneAsWhatsApp(e.target.checked)}
+                    className="rounded accent-[#314B3A]"
+                  />
+                  <span>Use mobile number as my WhatsApp contact link</span>
+                </label>
               </div>
             </div>
             <div>
@@ -176,9 +189,19 @@ export const CustomerProfilePage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  updateCustomerProfile({ name, phone, email, governorate, siteType, siteAddress })
-                }
+                onClick={() => {
+                  const e164 = usePhoneAsWhatsApp ? normalizeWhatsAppDigits(phone) : null;
+                  updateCustomerProfile({
+                    name,
+                    phone,
+                    whatsAppNumber: usePhoneAsWhatsApp ? phone.trim() : null,
+                    whatsAppLink: usePhoneAsWhatsApp && e164 ? `https://wa.me/${e164}` : null,
+                    email,
+                    governorate,
+                    siteType,
+                    siteAddress,
+                  });
+                }}
                 className="px-4 py-2 rounded-xl bg-[#314B3A] text-white text-xs font-semibold"
               >
                 Save Profile

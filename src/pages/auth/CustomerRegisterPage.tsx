@@ -13,6 +13,7 @@ export const CustomerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedde
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState('Mohamed Maher');
   const [phone, setPhone] = useState('01002172114');
+  const [usePhoneAsWhatsApp, setUsePhoneAsWhatsApp] = useState(true);
   const [email, setEmail] = useState('MohamedMaher@example.eg');
   const [siteType, setSiteType] = useState<SiteType>('ResidentialHome');
   const [governorate, setGovernorate] = useState('Qena');
@@ -64,7 +65,15 @@ export const CustomerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedde
       setOtpPreviewError('Enter all 6 digits for both email and phone codes.');
       return;
     }
-    await registerCustomer({ name, email, phone, governorate, siteType, password });
+    await registerCustomer({
+      name,
+      email,
+      phone,
+      whatsAppNumber: usePhoneAsWhatsApp ? phone.trim() : null,
+      governorate,
+      siteType,
+      password,
+    });
     navigate('/customer');
   };
 
@@ -154,6 +163,15 @@ export const CustomerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedde
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DED7C8] bg-white text-sm font-mono-num"
                 />
+                <label className="flex items-center gap-2 text-[11px] text-[#3A4238] mt-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={usePhoneAsWhatsApp}
+                    onChange={(e) => setUsePhoneAsWhatsApp(e.target.checked)}
+                    className="rounded accent-[#314B3A]"
+                  />
+                  <span>Use my mobile number as my WhatsApp number</span>
+                </label>
               </div>
             </div>
 

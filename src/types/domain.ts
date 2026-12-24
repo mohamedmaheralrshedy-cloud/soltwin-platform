@@ -242,6 +242,8 @@ export interface UserAccount {
   name: string;
   email: string;
   phone: string;
+  whatsAppNumber?: string | null;
+  whatsAppLink?: string | null;
   userType: UserType;
   adminRole?: AdminRole;
   companyUserRole?: CompanyUserRole;
@@ -278,6 +280,8 @@ export interface PartnerCompany {
   activeOrdersCount: number;
   slaScore: number;
   hotline: string;
+  whatsAppNumber?: string | null;
+  whatsAppLink?: string | null;
   description: string;
   featured?: boolean;
   commissionRate: number;
@@ -348,6 +352,9 @@ export interface Order {
   customerGovernorate: string;
   companyId: string;
   companyName: string;
+  companyWhatsAppNumber?: string | null;
+  companyWhatsAppLink?: string | null;
+  customerWhatsAppLink?: string | null;
   orderType: OrderType;
   systemCapacityKw?: number;
   siteLabel: string;
@@ -381,6 +388,8 @@ export interface SystemQuotation {
   quotationType: QuotationType;
   companyId: string;
   companyName: string;
+  companyWhatsAppNumber?: string | null;
+  companyWhatsAppLink?: string | null;
   companySpecialty: string;
   companyRating: number;
   responseTimeLabel: string;

@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Languages, MessageSquare, Package, Plus } from 'lucide-react';
+import { Languages, MessageCircle, MessageSquare, Package, Plus } from 'lucide-react';
 import { CustomerPortalShell } from './CustomerPortalShell';
 import { Modal, StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { SystemQuotation } from '../../types/domain';
+import { buildWhatsAppUrl, WHATSAPP_DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
 export const RequestsQuotationsPage: React.FC = () => {
   const {
+    companies,
     quotations,
     orders,
     acceptQuotation,
@@ -264,57 +266,86 @@ export const RequestsQuotationsPage: React.FC = () => {
                         </tr>
                         <tr>
                           <td className="p-3.5 font-medium text-[#62695E]">Action</td>
-                          {grp.items.map((item) => (
-                            <td key={item.id} className="p-3.5">
-                              {item.status === 'Sent' && (
+                          {grp.items.map((item) => {
+                            const companyRef = companies.find((c) => c.id === item.companyId);
+                            const waHref = buildWhatsAppUrl(
+                              {
+                                whatsAppLink:
+                                  item.companyWhatsAppLink ?? companyRef?.whatsAppLink,
+                                whatsAppNumber:
+                                  item.companyWhatsAppNumber ?? companyRef?.whatsAppNumber,
+                              },
+                              WHATSAPP_DEFAULT_MESSAGES.quotationFollowUp(
+                                item.companyName,
+                                item.id,
+                                grp.title || item.systemTitle
+                              )
+                            );
+                            return (
+                              <td key={item.id} className="p-3.5">
                                 <div className="flex flex-col gap-1.5">
-                                  <button
-                                    onClick={() => handleAccept(item.id)}
-                                    className="w-full py-2 px-3 rounded-xl bg-[#314B3A] hover:bg-[#253A2C] text-white font-semibold"
-                                  >
-                                    Accept
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      setCounterTarget(item);
-                                      setCounterNote('');
-                                    }}
-                                    className="w-full py-1.5 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] text-[11px] font-medium inline-flex items-center justify-center gap-1"
-                                  >
-                                    <MessageSquare className="w-3 h-3" />
-                                    Counter-offer
-                                  </button>
+                                  {item.status === 'Sent' && (
+                                    <>
+                                      <button
+                                        onClick={() => handleAccept(item.id)}
+                                        className="w-full py-2 px-3 rounded-xl bg-[#314B3A] hover:bg-[#253A2C] text-white font-semibold"
+                                      >
+                                        Accept
+                                      </button>
+                                      <button
+                                        onClick={() => {
+                                          setCounterTarget(item);
+                                          setCounterNote('');
+                                        }}
+                                        className="w-full py-1.5 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] text-[11px] font-medium inline-flex items-center justify-center gap-1"
+                                      >
+                                        <MessageSquare className="w-3 h-3" />
+                                        Counter-offer
+                                      </button>
+                                    </>
+                                  )}
+                                  {item.status === 'Expired' && (
+                                    <button
+                                      onClick={() => requestNewQuote(item.id)}
+                                      className="w-full py-2 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] font-semibold"
+                                    >
+                                      Request a new quote
+                                    </button>
+                                  )}
+                                  {item.status === 'Rejected' && (
+                                    <button
+                                      onClick={() => navigate('/customer')}
+                                      className="w-full py-2 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] font-semibold"
+                                    >
+                                      Browse other companies
+                                    </button>
+                                  )}
+                                  {(item.status === 'PendingPricing' ||
+                                    item.status === 'Cancelled') &&
+                                    !waHref && <span className="text-[#62695E]">—</span>}
+                                  {item.status === 'Approved' && (
+                                    <button
+                                      onClick={() => setTab('orders')}
+                                      className="w-full py-2 px-3 rounded-xl bg-[#2E6B40] text-white font-semibold"
+                                    >
+                                      Track Order
+                                    </button>
+                                  )}
+                                  {waHref && (
+                                    <a
+                                      href={waHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="w-full py-1.5 px-3 rounded-xl border border-[#25D366]/40 bg-[#EFFAF2] hover:bg-[#E1F5E7] text-[#1C6B3A] text-[11px] font-semibold inline-flex items-center justify-center gap-1"
+                                    >
+                                      <MessageCircle className="w-3 h-3" />
+                                      WhatsApp
+                                    </a>
+                                  )}
                                 </div>
-                              )}
-                              {item.status === 'Expired' && (
-                                <button
-                                  onClick={() => requestNewQuote(item.id)}
-                                  className="w-full py-2 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] font-semibold"
-                                >
-                                  Request a new quote
-                                </button>
-                              )}
-                              {item.status === 'Rejected' && (
-                                <button
-                                  onClick={() => navigate('/customer')}
-                                  className="w-full py-2 px-3 rounded-xl border border-[#DED7C8] bg-white hover:bg-[#F5F2EA] font-semibold"
-                                >
-                                  Browse other companies
-                                </button>
-                              )}
-                              {(item.status === 'PendingPricing' || item.status === 'Cancelled') && (
-                                <span className="text-[#62695E]">—</span>
-                              )}
-                              {item.status === 'Approved' && (
-                                <button
-                                  onClick={() => setTab('orders')}
-                                  className="w-full py-2 px-3 rounded-xl bg-[#2E6B40] text-white font-semibold"
-                                >
-                                  Track Order
-                                </button>
-                              )}
-                            </td>
-                          ))}
+                              </td>
+                            );
+                          })}
                         </tr>
                       </tbody>
                     </table>
@@ -364,6 +395,35 @@ export const RequestsQuotationsPage: React.FC = () => {
                       Delivery: {ord.deliveryStatus}
                     </div>
                   )}
+                  {(() => {
+                    const companyRef = companies.find((c) => c.id === ord.companyId);
+                    const waHref = buildWhatsAppUrl(
+                      {
+                        whatsAppLink: ord.companyWhatsAppLink ?? companyRef?.whatsAppLink,
+                        whatsAppNumber:
+                          ord.companyWhatsAppNumber ?? companyRef?.whatsAppNumber,
+                      },
+                      WHATSAPP_DEFAULT_MESSAGES.customerOrderFollowUp(
+                        ord.companyName,
+                        ord.id,
+                        ord.siteLabel
+                      )
+                    );
+                    if (!waHref) return null;
+                    return (
+                      <div className="mt-2">
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#25D366]/40 bg-[#EFFAF2] hover:bg-[#E1F5E7] text-[#1C6B3A] text-xs font-semibold"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp Company</span>
+                        </a>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 

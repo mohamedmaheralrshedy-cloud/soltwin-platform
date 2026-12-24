@@ -1,43 +1,44 @@
-export function normalizeWhatsAppDigits(raw?: string | null): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-
-  // Already a wa.me URL: extract digits cleanly if needed or keep URL
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-
-  let digits = trimmed.replace(/\D/g, '');
+/**
+ * Normalizes an Egyptian/international phone string to E.164 digits without `+`
+ * for `https://wa.me/<digits>` links.
+ */
+export function normalizeWhatsAppDigits(rawPhone?: string | null): string | null {
+  if (!rawPhone) return null;
+  const digits = rawPhone.replace(/\D/g, '');
   if (!digits) return null;
-
-  // Convert local Egyptian mobile format (01xxxxxxxxx) to 201xxxxxxxxx
-  if (digits.startsWith('0') && digits.length === 11) {
-    digits = `2${digits}`;
-  } else if (digits.startsWith('00')) {
-    digits = digits.slice(2);
-  }
+  if (digits.startsWith('00')) return digits.slice(2);
+  if (digits.startsWith('0')) return `20${digits.slice(1)}`;
   return digits;
 }
 
-export function buildWhatsAppLink(
-  whatsappNumberOrUrl?: string | null,
-  defaultMessage?: string
+/**
+ * Builds an external WhatsApp URL from either a backend-provided `whatsAppLink`
+ * or a `whatsAppNumber`. Returns `null` when unavailable so callers hide the button.
+ */
+export function buildWhatsAppUrl(
+  linkOrNumber: { whatsAppLink?: string | null; whatsAppNumber?: string | null },
+  defaultMessage: string
 ): string | null {
-  if (!whatsappNumberOrUrl) return null;
-  const trimmed = whatsappNumberOrUrl.trim();
-  if (!trimmed) return null;
+  const baseUrl = linkOrNumber.whatsAppLink?.trim();
+  const encodedMessage = encodeURIComponent(defaultMessage);
 
-  const baseUrl = /^https?:\/\//i.test(trimmed)
-    ? trimmed
-    : (() => {
-        const digits = normalizeWhatsAppDigits(trimmed);
-        return digits ? `https://wa.me/${digits}` : null;
-      })();
+  if (baseUrl) {
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    return baseUrl.includes('text=') ? baseUrl : `${baseUrl}${separator}text=${encodedMessage}`;
+  }
 
-  if (!baseUrl) return null;
-  if (!defaultMessage?.trim()) return baseUrl;
-
-  const separator = baseUrl.includes('?') ? '&' : '?';
-  return `${baseUrl}${separator}text=${encodeURIComponent(defaultMessage.trim())}`;
+  const digits = normalizeWhatsAppDigits(linkOrNumber.whatsAppNumber);
+  if (!digits) return null;
+  return `https://wa.me/${digits}?text=${encodedMessage}`;
 }
+
+export const WHATSAPP_DEFAULT_MESSAGES = {
+  companyInquiry: (companyName: string) =>
+    `Hello ${companyName}, I found your company on SolTwin and would like to inquire about solar solutions.`,
+  quotationFollowUp: (companyName: string, quotationId: string, systemTitle: string) =>
+    `Hello ${companyName}, I am contacting you regarding Quotation ${quotationId} (${systemTitle}) on SolTwin.`,
+  customerOrderFollowUp: (companyName: string, orderId: string, siteLabel: string) =>
+    `Hello ${companyName}, I would like to follow up on my SolTwin Order ${orderId} (${siteLabel}).`,
+  partnerOrderFollowUp: (customerName: string, companyName: string, orderId: string) =>
+    `Hello ${customerName}, this is ${companyName} regarding your SolTwin Order ${orderId}.`,
+};

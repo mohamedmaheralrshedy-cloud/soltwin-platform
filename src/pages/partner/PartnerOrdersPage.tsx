@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ExternalLink, Languages, Search } from 'lucide-react';
+import { Check, ExternalLink, Languages, MessageCircle, Search } from 'lucide-react';
 import { PartnerPortalShell } from './PartnerPortalShell';
 import { Modal, StatusBadge, BadgeTone } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { Order, OrderStatus } from '../../types/domain';
+import { buildWhatsAppUrl, WHATSAPP_DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
 const STEPPER_STAGES = [
   { num: 1, label: 'Request' },
@@ -17,6 +18,7 @@ const STEPPER_STAGES = [
 export const PartnerOrdersPage: React.FC = () => {
   const {
     orders,
+    users,
     partnerCompany,
     updateOrderStatus,
     sendOrderQuotation,
@@ -301,6 +303,32 @@ export const PartnerOrdersPage: React.FC = () => {
                   Complete &amp; Handover
                 </button>
               )}
+              {(() => {
+                const customerRef = users.find((u) => u.id === selected.customerId);
+                const customerWaHref = buildWhatsAppUrl(
+                  {
+                    whatsAppLink: selected.customerWhatsAppLink ?? customerRef?.whatsAppLink,
+                    whatsAppNumber: customerRef?.whatsAppNumber,
+                  },
+                  WHATSAPP_DEFAULT_MESSAGES.partnerOrderFollowUp(
+                    selected.customerName,
+                    partnerCompany.name,
+                    selected.id
+                  )
+                );
+                if (!customerWaHref) return null;
+                return (
+                  <a
+                    href={customerWaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#25D366]/40 bg-[#EFFAF2] hover:bg-[#E1F5E7] text-[#1C6B3A] text-xs font-semibold"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp Customer</span>
+                  </a>
+                );
+              })()}
             </div>
 
             <div className="bg-white border border-[#DED7C8] rounded-xl p-4 space-y-3 text-xs">

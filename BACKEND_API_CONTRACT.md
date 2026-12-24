@@ -19,9 +19,10 @@ VITE_ENABLE_DEMO_MODE=false
 ### Auth & Profile (`src/services/authService.ts`)
 - `POST /api/auth/login` → `{ email, password }` → `{ accessToken, refreshToken, user: UserAccount }`
 - `POST /api/auth/refresh` → `{ refreshToken }` → `{ accessToken, refreshToken }`
-- `POST /api/auth/register/customer` → `{ fullName, mobilePhone, email, siteType, governorate, password }`
+- `POST /api/auth/register/customer` → `{ fullName, mobilePhone, whatsAppNumber: string | null, email, siteType, governorate, password }`
 - `POST /api/auth/verify-otp` → `{ email, emailCode, phone, phoneCode }` → `{ accessToken, refreshToken, user }`
-- `POST /api/auth/register/partner` → Partner application payload (`PartnerCompany`)
+- `POST /api/auth/register/partner` → Partner application payload (`PartnerCompany` incl. `whatsAppNumber: string | null`)
+- `GET /api/whatsapp/{company|quotation|order}/{id}` → `{ whatsAppLink: string | null }` (returns `null` when contact opted out; customer phone/WhatsApp is never exposed publicly)
 - `POST /api/auth/forgot-password` / `POST /api/auth/reset-password`
 - `GET /api/auth/me` / `PUT /api/auth/profile` / `POST /api/auth/change-password`
 

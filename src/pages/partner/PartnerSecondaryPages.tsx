@@ -5,6 +5,7 @@ import { PartnerPortalShell } from './PartnerPortalShell';
 import { StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { CompanyType, DeliveryStatus } from '../../types/domain';
+import { normalizeWhatsAppDigits } from '../../utils/whatsapp';
 
 export const PartnerProfilePage: React.FC = () => {
   const { partnerCompany, updateCompanyProfile, currentUser, updateCustomerProfile } = useApp();
@@ -13,6 +14,7 @@ export const PartnerProfilePage: React.FC = () => {
   const [name, setName] = useState(partnerCompany.name);
   const [companyType, setCompanyType] = useState<CompanyType>(partnerCompany.companyType);
   const [hotline, setHotline] = useState(partnerCompany.hotline);
+  const [whatsAppNumber, setWhatsAppNumber] = useState(partnerCompany.whatsAppNumber || '');
   const [serviceGovernorates, setServiceGovernorates] = useState(partnerCompany.serviceGovernorates);
   const [description, setDescription] = useState(partnerCompany.description);
 
@@ -131,6 +133,17 @@ export const PartnerProfilePage: React.FC = () => {
                 />
               </div>
               <div>
+                <label className="block text-xs font-semibold mb-1.5">
+                  Company WhatsApp Number (Public)
+                </label>
+                <input
+                  value={whatsAppNumber}
+                  onChange={(e) => setWhatsAppNumber(e.target.value)}
+                  placeholder="Leave empty to hide WhatsApp contact button"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DED7C8] bg-white text-sm font-mono-num"
+                />
+              </div>
+              <div>
                 <label className="block text-xs font-semibold mb-1.5">Service Governorates</label>
                 <input
                   value={serviceGovernorates}
@@ -150,15 +163,19 @@ export const PartnerProfilePage: React.FC = () => {
             </div>
             <div className="flex justify-end pt-2 border-t border-[#E5DFD3]">
               <button
-                onClick={() =>
+                onClick={() => {
+                  const trimmedWa = whatsAppNumber.trim();
+                  const e164 = normalizeWhatsAppDigits(trimmedWa);
                   updateCompanyProfile(partnerCompany.id, {
                     name,
                     companyType,
                     hotline,
+                    whatsAppNumber: trimmedWa || null,
+                    whatsAppLink: e164 ? `https://wa.me/${e164}` : null,
                     serviceGovernorates,
                     description,
-                  })
-                }
+                  });
+                }}
                 className="px-5 py-2.5 rounded-xl bg-[#314B3A] text-white text-xs font-semibold"
               >
                 Save Changes

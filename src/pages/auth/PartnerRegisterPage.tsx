@@ -15,6 +15,7 @@ import { SolTwinLogo } from '../../components/Logo';
 import { useApp } from '../../context/AppContext';
 import { EGYPT_GOVERNORATES } from '../../data/egyptGovernorates';
 import { CompanyType, CompanyUserRole, TechnicianSpecialization } from '../../types/domain';
+import { normalizeWhatsAppDigits } from '../../utils/whatsapp';
 
 export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const {
@@ -32,6 +33,7 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [ownerName, setOwnerName] = useState('Eng. Tarek El-Shenawy');
   const [ownerMobile, setOwnerMobile] = useState('+20 122 840 9911');
+  const [useMobileAsWhatsApp, setUseMobileAsWhatsApp] = useState(true);
   const [businessEmail, setBusinessEmail] = useState('tarek@nilesun.eg');
   const [password, setPassword] = useState('SolTwin2026!');
 
@@ -75,6 +77,7 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
     await registerPartnerTechnician({
       name: ownerName.trim() || 'Partner Technician',
       phone: ownerMobile.trim(),
+      whatsAppNumber: useMobileAsWhatsApp ? ownerMobile.trim() : null,
       email: businessEmail.trim(),
       companyId: affiliatedCompanyId,
       governorate,
@@ -86,6 +89,8 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
   };
 
   const handleSubmitApplication = async () => {
+    const waNumber = useMobileAsWhatsApp ? ownerMobile.trim() || hotline.trim() : null;
+    const e164 = normalizeWhatsAppDigits(waNumber);
     await registerPartnerCompany({
       name: companyName,
       companyType,
@@ -94,6 +99,8 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
       serviceGovernorates,
       establishedYear: 2024,
       hotline,
+      whatsAppNumber: waNumber,
+      whatsAppLink: e164 ? `https://wa.me/${e164}` : null,
       description,
       documents: [
         { id: 'D1', type: 'CommercialRegister', documentNumber: crNumber, verified: false },
@@ -218,6 +225,15 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
                         onChange={(e) => setOwnerMobile(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#DED7C8] bg-white text-sm font-mono-num"
                       />
+                      <label className="flex items-center gap-2 text-[11px] text-[#3A4238] mt-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useMobileAsWhatsApp}
+                          onChange={(e) => setUseMobileAsWhatsApp(e.target.checked)}
+                          className="rounded accent-[#314B3A]"
+                        />
+                        <span>Use my mobile number as company WhatsApp number</span>
+                      </label>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold mb-1.5">Business email</label>
@@ -286,6 +302,15 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
                         onChange={(e) => setOwnerMobile(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-[#DED7C8] bg-white text-sm font-mono-num"
                       />
+                      <label className="flex items-center gap-2 text-[11px] text-[#3A4238] mt-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useMobileAsWhatsApp}
+                          onChange={(e) => setUseMobileAsWhatsApp(e.target.checked)}
+                          className="rounded accent-[#314B3A]"
+                        />
+                        <span>Use my mobile number as my WhatsApp number</span>
+                      </label>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold mb-1.5">Work email</label>

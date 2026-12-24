@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, GripVertical, LifeBuoy, MessageSquare, Send, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
 interface ChatMsg {
@@ -49,6 +49,42 @@ const FAQ_ANSWERS: {
   },
 ];
 
+const PARTNER_FAQ_ANSWERS: {
+  keywords: string[];
+  answer: string;
+  actionLabel?: string;
+  actionRoute?: string;
+}[] = [
+  {
+    keywords: ['order', 'quote', 'quotation', 'pricing', 'milestone', 'طلب', 'عرض', 'تسعير'],
+    answer:
+      'Review incoming system requests and direct orders under Orders & Quotations, then submit itemized EGP pricing with custom payment milestones.',
+    actionLabel: 'Open Partner Orders',
+    actionRoute: '/partner/orders',
+  },
+  {
+    keywords: ['product', 'catalog', 'sku', 'inventory', 'image', 'منتج', 'كتالوج'],
+    answer:
+      'Manage your company solar panels, inverters, batteries, and ESP32 hardware kits (including photos and stock state) under Products & Catalog.',
+    actionLabel: 'Open Products Catalog',
+    actionRoute: '/partner/products',
+  },
+  {
+    keywords: ['esp32', 'sensor', 'camera', 'consent', 'telemetry', 'access', 'مراقبة', 'موافقة'],
+    answer:
+      'Per SolTwin privacy rules, ESP32 readings and ESP32-CAM findings unlock only after customer approval of a Data Access Request.',
+    actionLabel: 'Monitoring Access Requests',
+    actionRoute: '/partner/monitoring-access',
+  },
+  {
+    keywords: ['commission', 'payout', 'settlement', 'complaint', 'support', 'عمولة', 'شكوى', 'دعم'],
+    answer:
+      'Check platform commission invoices and submit platform support complaints under Commissions & Complaints.',
+    actionLabel: 'Open Commissions & Support',
+    actionRoute: '/partner/commissions',
+  },
+];
+
 function getDefaultPosition(): { x: number; y: number } {
   if (typeof window === 'undefined') return { x: 24, y: 24 };
   try {
@@ -75,6 +111,7 @@ function getDefaultPosition(): { x: number; y: number } {
 export const ChatbotWidget: React.FC = () => {
   const { currentUser, language } = useApp();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [position, setPosition] = useState<{ x: number; y: number }>(getDefaultPosition);
@@ -171,7 +208,19 @@ export const ChatbotWidget: React.FC = () => {
     };
   }, [open]);
 
-  if (!currentUser || currentUser.userType !== 'Customer') return null;
+  const isPortalRoute =
+    pathname.startsWith('/customer') ||
+    pathname.startsWith('/partner') ||
+    pathname.startsWith('/technician');
+  const isAllowedRole =
+    currentUser?.userType === 'Customer' || currentUser?.userType === 'CompanyUser';
+  if (!isPortalRoute || !currentUser || !isAllowedRole) return null;
+
+  const isPartner = currentUser.userType === 'CompanyUser';
+  const faqList = isPartner ? PARTNER_FAQ_ANSWERS : FAQ_ANSWERS;
+  const quickChips = isPartner
+    ? ['Order quotations', 'Products catalog', 'Monitoring consent']
+    : ['Compare quotations', 'ESP32 AI monitoring', 'Human support'];
 
   const startDrag = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -191,7 +240,7 @@ export const ChatbotWidget: React.FC = () => {
     if (!trimmed) return;
     const userMsg: ChatMsg = { id: `u-${Date.now()}`, sender: 'user', text: trimmed };
     const lower = trimmed.toLowerCase();
-    const matched = FAQ_ANSWERS.find((f) => f.keywords.some((k) => lower.includes(k)));
+    const matched = faqList.find((f) => f.keywords.some((k) => lower.includes(k)));
     const botMsg: ChatMsg = matched
       ? {
           id: `b-${Date.now()}`,
@@ -203,10 +252,11 @@ export const ChatbotWidget: React.FC = () => {
       : {
           id: `b-${Date.now()}`,
           sender: 'bot',
-          text:
-            'This inquiry is outside automated FAQ scope. Let me connect you directly to Platform Human Support so you can open a tracked ticket.',
-          actionLabel: 'Contact Human Support',
-          actionRoute: '/customer/support',
+          text: isPartner
+            ? 'This inquiry is outside automated FAQ scope. Open Commissions & Complaints to submit a tracked partner support request.'
+            : 'This inquiry is outside automated FAQ scope. Let me connect you directly to Platform Human Support so you can open a tracked ticket.',
+          actionLabel: isPartner ? 'Open Partner Support' : 'Contact Human Support',
+          actionRoute: isPartner ? '/partner/commissions' : '/customer/support',
         };
 
     setMessages((prev) => [...prev, userMsg, botMsg]);
@@ -275,7 +325,7 @@ export const ChatbotWidget: React.FC = () => {
             ))}
           </div>
           <div className="px-3 py-2 bg-[#F7F5EE] border-t border-[#E5DFD3] flex flex-wrap gap-1.5">
-            {['Compare quotations', 'ESP32 AI monitoring', 'Human support'].map((q) => (
+            {quickChips.map((q) => (
               <button
                 key={q}
                 onClick={() => sendMessage(q)}

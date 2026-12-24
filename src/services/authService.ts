@@ -15,8 +15,7 @@ export interface AuthResponse {
 export interface CustomerRegisterRequest {
   fullName: string;
   mobilePhone: string;
-  useSameNumberForWhatsApp: boolean;
-  whatsappNumber: string | null;
+  whatsAppNumber: string | null;
   email: string;
   siteType: SiteType;
   governorate: string;
@@ -51,6 +50,10 @@ export const authService = {
 
   async registerPartner(payload: FormData | Record<string, unknown>): Promise<PartnerCompany> {
     return apiClient.post('/auth/register/partner', payload, { skipAuth: true });
+  },
+
+  async getWhatsAppLink(target: 'company' | 'quotation' | 'order', id: string): Promise<{ whatsAppLink: string | null }> {
+    return apiClient.get<{ whatsAppLink: string | null }>(`/whatsapp/${target}/${id}`);
   },
 
   async forgotPassword(email: string): Promise<void> {

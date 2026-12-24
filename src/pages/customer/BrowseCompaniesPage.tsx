@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   GitCompare,
+  MessageCircle,
   Plus,
   Search,
   ShoppingCart,
@@ -19,6 +20,7 @@ import { ProductThumbnail } from '../../components/ProductThumbnail';
 import { useApp } from '../../context/AppContext';
 import { EGYPT_GOVERNORATES } from '../../data/egyptGovernorates';
 import { PartnerCompany, SolarProduct } from '../../types/domain';
+import { buildWhatsAppUrl, WHATSAPP_DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
 export const BrowseCompaniesPage: React.FC = () => {
   const {
@@ -467,6 +469,24 @@ export const BrowseCompaniesPage: React.FC = () => {
                   Request System
                 </button>
               </div>
+              {(() => {
+                const waHref = buildWhatsAppUrl(
+                  company,
+                  WHATSAPP_DEFAULT_MESSAGES.companyInquiry(company.name)
+                );
+                if (!waHref) return null;
+                return (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 w-full py-2 px-3 rounded-xl border border-[#25D366]/40 bg-[#EFFAF2] hover:bg-[#E1F5E7] text-[#1C6B3A] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Contact via WhatsApp</span>
+                  </a>
+                );
+              })()}
             </div>
           </div>
         ))}
@@ -485,6 +505,30 @@ export const BrowseCompaniesPage: React.FC = () => {
         maxWidth="max-w-3xl"
       >
         <div className="space-y-3">
+          {selectedCompany &&
+            (() => {
+              const waHref = buildWhatsAppUrl(
+                selectedCompany,
+                WHATSAPP_DEFAULT_MESSAGES.companyInquiry(selectedCompany.name)
+              );
+              if (!waHref) return null;
+              return (
+                <div className="bg-[#EFFAF2] border border-[#CBEAD4] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[#1C6B3A]">
+                    Need help choosing products from <strong>{selectedCompany.name}</strong>?
+                  </span>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp Company</span>
+                  </a>
+                </div>
+              );
+            })()}
           {companyProducts.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#62695E] bg-[#F5F2EA] rounded-xl">
               No active individual SKUs listed by this partner right now. You can still submit a
