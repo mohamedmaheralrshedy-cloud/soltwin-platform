@@ -141,7 +141,7 @@ export const ChatbotWidget: React.FC = () => {
       text:
         language === 'ar'
           ? 'مرحباً! أنا مساعد SolTwin الذكي. اسألني عن عروض الأسعار، مراقبة ESP32، تحليل الصور بالذكاء الاصطناعي، أو الدفع.'
-          : 'Hello! I am the SolTwin AI Assistant (FR-10). Ask me about system quotations, ESP32 monitoring, AI diagnostics, data consent, or escalate to human support.',
+          : 'Hello! I am the SolTwin AI Assistant. Ask me about system quotations, ESP32 monitoring, AI diagnostics, data consent, or escalate to human support.',
     },
   ]);
 

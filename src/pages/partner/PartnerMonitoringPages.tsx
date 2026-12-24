@@ -266,9 +266,9 @@ export const PartnerMonitoringDataPage: React.FC = () => {
           </h2>
           <p className="text-xs text-[#4E554B] leading-relaxed">
             Data Access Request <strong>{consent?.id}</strong> is currently{' '}
-            <strong>{consent?.status || 'Restricted'}</strong>. Per SolTwin privacy constraints and
-            SRS Customer FR-14, ESP32 readings, ESP32-CAM images, and AI findings remain strictly
-            hidden without active customer authorization.
+            <strong>{consent?.status || 'Restricted'}</strong>. Per SolTwin privacy constraints,
+            ESP32 readings, ESP32-CAM images, and AI findings remain strictly hidden without active
+            customer authorization.
           </p>
         </div>
       ) : (

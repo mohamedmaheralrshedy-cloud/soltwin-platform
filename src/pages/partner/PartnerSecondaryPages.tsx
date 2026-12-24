@@ -562,7 +562,7 @@ export const PartnerCommissionsPage: React.FC = () => {
         )}
 
         <div className="lg:col-span-6 bg-[#F5F2EA] border border-[#E5DFD3] rounded-2xl p-5 space-y-3 text-xs">
-          <h3 className="text-base font-semibold">Submit Company Complaint (UC-19)</h3>
+          <h3 className="text-base font-semibold">Submit Company Complaint</h3>
           <form
             onSubmit={async (e) => {
               e.preventDefault();

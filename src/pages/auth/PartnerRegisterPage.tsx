@@ -47,7 +47,7 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
 
   // Company Owner registration fields
   const [companyName, setCompanyName] = useState('SunValley Grid Solutions');
-  const [hotline, setHotline] = useState('+20 2 3850 1120');
+  const [hotline, setHotline] = useState('+20 1002172114');
   const [governorate, setGovernorate] = useState('Giza');
   const [serviceGovernorates, setServiceGovernorates] = useState('Cairo, Giza, Alexandria');
   const [description, setDescription] = useState(
@@ -481,7 +481,7 @@ export const PartnerRegisterPage: React.FC<{ embedded?: boolean }> = ({ embedded
               <div>
                 <h1 className="text-2xl font-semibold text-[#1D241E]">Select Company Type</h1>
                 <p className="text-xs text-[#62695E] mt-1">
-                  Determines order routing and portal permissions (Company FR-08, FR-09, FR-10).
+                  Determines order routing and portal permissions.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

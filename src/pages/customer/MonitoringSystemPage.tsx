@@ -75,7 +75,7 @@ export const MonitoringSystemPage: React.FC = () => {
           <div className="bg-[#FDF2F0] border border-[#E6B8B2] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#A63022]">
             <WifiOff className="w-4 h-4 shrink-0" />
             <span>
-              <strong>ESP32 Disconnected (SRS 3.5.2):</strong> Telemetry node stopped transmitting.
+              <strong>ESP32 Disconnected:</strong> Telemetry node stopped transmitting.
               Showing latest recorded measurements with timestamp (11 Dec 2026, 12:00) — missing
               readings are marked unavailable rather than inferred.
             </span>

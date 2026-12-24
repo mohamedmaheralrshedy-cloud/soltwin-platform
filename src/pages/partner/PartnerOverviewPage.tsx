@@ -1,12 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, ClipboardList, Info, Search, Shield, Users, Wrench } from 'lucide-react';
+import { Bell, ClipboardList, Search, Shield, Users, Wrench } from 'lucide-react';
 import { PartnerPortalShell } from './PartnerPortalShell';
 import { StatusBadge } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 
 export const PartnerOverviewPage: React.FC = () => {
-  const { partnerCompany, orders, maintenanceRequests, dataAccessRequests } = useApp();
+  const { orders, maintenanceRequests, dataAccessRequests } = useApp();
   const navigate = useNavigate();
 
   const pendingPricing = orders.filter(
@@ -60,17 +60,6 @@ export const PartnerOverviewPage: React.FC = () => {
       }
     >
       <div className="space-y-5">
-        <div className="bg-[#FAF8F3] border border-[#E5DFD3] rounded-2xl px-4 py-3 text-xs text-[#4E554B] flex items-start gap-2.5">
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#314B3A]" />
-          <div>
-            Operational workspace for <strong>{partnerCompany.name}</strong> (EGP). SolTwin connects
-            customers to partners; partners handle sales, installation, and maintenance.
-            <div className="font-mono-num text-[11px] text-[#62695E] mt-0.5">
-              Last updated: 11 Dec 2026, 13:30
-            </div>
-          </div>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="bg-[#F5F2EA] border border-[#E5DFD3] rounded-2xl p-4">
             <div className="flex items-center justify-between text-xs text-[#62695E]">
